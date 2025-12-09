@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMood – A Mood-Based Study Partner</title>
+  <meta name="description" content="A calm, pastel, minimal study companion prototype inspired by Calm and Notion." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui'],
+            display: ['Poppins', 'Inter', 'ui-sans-serif']
+          },
+          borderRadius: {
+            'xlx': '24px'
+          },
+          boxShadow: {
+            soft: '0 10px 30px rgba(15, 23, 42, 0.08)'
+          },
+          colors: {
+            ink: '#0b1220',
+            mist: '#f6f7fb',
+            neutralInk: '#6b7280'
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="bg-mist text-ink font-sans selection:bg-indigo-100 selection:text-ink" data-mood="calm">
+  <!-- Animated background gradient drift -->
+  <div class="bg-drift"></div>
+  <div id="app" class="relative z-[1] min-h-screen">
+    <!-- Global Nav -->
+    <header class="flex items-center justify-between px-6 md:px-10 py-4">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-2xl bg-gradient-to-tr from-indigo-200 to-teal-200 flex items-center justify-center shadow-soft">
+          <span class="text-xl">📘</span>
+        </div>
+        <span class="font-display text-xl md:text-2xl">StudyMood</span>
+      </div>
+      <nav class="flex items-center gap-2 md:gap-3">
+        <button data-go="landing" class="nav-btn">Home</button>
+        <button data-go="mood" class="nav-btn hidden md:inline-flex">Moods</button>
+        <button data-go="dashboard" class="nav-btn hidden md:inline-flex">Dashboard</button>
+        <button data-go="stats" class="nav-btn hidden md:inline-flex">Stats</button>
+        <button data-go="journal" class="nav-btn hidden md:inline-flex">Journal</button>
+        <button id="themeToggle" class="px-3 py-2 rounded-xl" title="Toggle Day/Night" style="background: var(--card-bg); box-shadow: var(--shadow-soft);">🌓</button>
+        <button id="contrastToggle" class="px-3 py-2 rounded-xl" title="High Contrast" style="background: var(--card-bg); box-shadow: var(--shadow-soft);">⬛⬜</button>
+        <button id="motionToggle" class="px-3 py-2 rounded-xl" title="Reduced Motion" style="background: var(--card-bg); box-shadow: var(--shadow-soft);">🌫️</button>
+        <button data-go="auth" class=" px-4 py-2 rounded-xlx bg-white shadow-soft hover:shadow-md transition-all">Login</button>
+      </nav>
+    </header>
+
+    <!-- Screens Container -->
+    <main class="px-6 md:px-10 pb-20">
+      <!-- Landing Page -->
+      <section data-screen="landing" class="screen">
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+          <div class="space-y-6">
+            <h1 class="font-display text-4xl md:text-5xl leading-tight">Your mood-friendly study partner</h1>
+            <p class="text-neutralInk text-lg leading-relaxed">StudyMood adapts your session to how you feel right now. Pick a mood, get the right vibe, and focus with a gentle Pomodoro timer. Calm visuals, simple navigation, and thoughtful micro-interactions keep you in the flow.</p>
+            <ul class="text-neutralInk space-y-2">
+              <li class="flex items-start gap-3"><span>✨</span><span>Emotion-first design to reduce friction and decision fatigue.</span></li>
+              <li class="flex items-start gap-3"><span>🎯</span><span>Minimal dashboard with just what you need to begin.</span></li>
+              <li class="flex items-start gap-3"><span>🧘</span><span>Pastel gradients and soft motion for a calm mind.</span></li>
+            </ul>
+            <div class="flex gap-3 pt-2">
+              <button data-go="mood" class="btn-primary">Choose your mood</button>
+              <button data-go="auth" class="btn-ghost">Login / Sign Up</button>
+            </div>
+          </div>
+          <div class="relative">
+            <div class="rounded-3xl p-1 bg-gradient-to-tr from-indigo-100 via-teal-100 to-emerald-100 shadow-soft">
+              <div class="rounded-3xl bg-white p-6 md:p-8">
+                <div class="grid grid-cols-3 gap-4">
+                  <div class="mood-card-preview happy"><span>😊</span><small>Happy</small></div>
+                  <div class="mood-card-preview calm"><span>🌊</span><small>Calm</small></div>
+                  <div class="mood-card-preview motivated"><span>⚡</span><small>Motivated</small></div>
+                  <div class="mood-card-preview tired"><span>😴</span><small>Tired</small></div>
+                  <div class="mood-card-preview stressed"><span>😵‍💫</span><small>Stressed</small></div>
+                  <div class="mood-card-preview anxious"><span>😶‍🌫️</span><small>Anxious</small></div>
+                </div>
+                <div class="mt-6 p-4 rounded-2xl bg-mist text-neutralInk text-sm">
+                  This prototype focuses on UX flow and visual language. Interactions are client-only.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Persona Selection -->
+      <section data-screen="persona" class="screen hidden">
+        <div class="max-w-3xl mx-auto rounded-3xl bg-white p-6 md:p-8 shadow-soft">
+          <h2 class="font-display text-2xl mb-1">Who are you studying as today?</h2>
+          <p class="text-neutralInk mb-4">Pick a persona so we can tailor your plan and tone.</p>
+          <div id="personaGrid" class="persona-grid">
+            <div class="persona-card" data-persona="school">📘 <strong>School Student</strong><small class="text-neutralInk">One chapter at a time</small></div>
+            <div class="persona-card" data-persona="college">💻 <strong>College (B.Tech/M.Tech)</strong><small class="text-neutralInk">Deeper focus</small></div>
+            <div class="persona-card" data-persona="exam">📚 <strong>Exam Aspirant</strong><small class="text-neutralInk">Practice and pace</small></div>
+            <div class="persona-card" data-persona="self">🧠 <strong>Self-Learner</strong><small class="text-neutralInk">Grow your skills</small></div>
+            <div class="persona-card" data-persona="creative">🎨 <strong>Creative/Hobby</strong><small class="text-neutralInk">Play and explore</small></div>
+          </div>
+          <div class="mt-4 flex justify-end">
+            <button id="personaContinue" class="btn-primary">Continue</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Auth Page -->
+      <section data-screen="auth" class="screen hidden">
+        <div class="max-w-md mx-auto rounded-3xl bg-white p-6 md:p-8 shadow-soft">
+          <h2 class="font-display text-2xl mb-1">Welcome back</h2>
+          <p class="text-neutralInk mb-6">Log in or create an account to save your progress.</p>
+          <form id="authForm" class="space-y-4" onsubmit="return false;">
+            <div>
+              <label class="form-label">Email</label>
+              <input id="authEmail" class="form-input" type="email" placeholder="you@example.com" />
+            </div>
+            <div>
+              <label class="form-label">Password</label>
+              <input id="authPassword" class="form-input" type="password" placeholder="••••••••" />
+            </div>
+            <div class="flex items-center justify-between pt-2">
+              <button id="authContinue" class="btn-primary" data-go="dashboard">Continue</button>
+              <button class="btn-ghost" data-go="landing">Back</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Mood Selection -->
+      <section data-screen="mood" class="screen hidden">
+        <div class="max-w-4xl mx-auto">
+          <div class="flex items-end justify-between mb-6">
+            <div>
+              <h2 class="font-display text-3xl">How are you feeling?</h2>
+              <p class="text-neutralInk">Pick a mood to tailor your session’s look and tone.</p>
+            </div>
+            <button data-go="dashboard" class="btn-ghost">Skip</button>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <button class="mood-card happy" data-mood="happy"><span>😊</span><strong>Happy</strong><small>Bright and upbeat</small></button>
+            <button class="mood-card calm" data-mood="calm"><span>🌊</span><strong>Calm</strong><small>Cooling and steady</small></button>
+            <button class="mood-card motivated" data-mood="motivated"><span>⚡</span><strong>Motivated</strong><small>Crisp and focused</small></button>
+            <button class="mood-card tired" data-mood="tired"><span>😴</span><strong>Tired</strong><small>Softer, low contrast</small></button>
+            <button class="mood-card stressed" data-mood="stressed"><span>😵‍💫</span><strong>Stressed</strong><small>Gentle reassurance</small></button>
+            <button class="mood-card anxious" data-mood="anxious"><span>😶‍🌫️</span><strong>Anxious</strong><small>Grounded neutrals</small></button>
+          </div>
+          <div class="flex justify-end mt-6">
+            <button class="btn-primary" data-go="dashboard">Continue</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard -->
+      <section data-screen="dashboard" class="screen hidden">
+        <div class="max-w-5xl mx-auto">
+          <div id="moodBanner" class="rounded-3xl p-6 md:p-8 shadow-soft bg-gradient-to-tr from-indigo-100 via-teal-100 to-emerald-100 transition-all">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <h2 id="greeting" class="font-display text-3xl">Good day 👋</h2>
+                <p id="moodTagline" class="text-neutralInk">Let’s set a smooth session.</p>
+              </div>
+              <button data-go="mood" class="btn-ghost">Change mood</button>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6 mt-6">
+            <div class="rounded-3xl bg-white p-6 shadow-soft">
+              <label class="form-label">Subject</label>
+              <select id="subject" class="form-input">
+                <option>Mathematics</option>
+                <option>Physics</option>
+                <option>Biology</option>
+                <option>History</option>
+                <option>Computer Science</option>
+              </select>
+              <div class="mt-4 text-sm text-neutralInk">Tip: Keep it specific to stay focused.</div>
+            </div>
+            <div class="rounded-3xl bg-white p-6 shadow-soft md:col-span-2">
+              <div class="flex items-start justify-between gap-6">
+                <div class="flex-1 space-y-2">
+                  <blockquote id="quote" class="text-lg leading-relaxed">“Small steps every day lead to big change.”</blockquote>
+                  <div id="planSuggestion" class="text-sm text-neutralInk">Plan: 30 mins reading + 5 min break.</div>
+                  <div id="goodVibes" class="text-sm" style="color: var(--accent-strong);">You’re doing amazing 💪</div>
+                </div>
+                <button class="btn-secondary" data-go="timer">Start Studying</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6 mt-6">
+            <div class="rounded-3xl bg-white p-6 shadow-soft">
+              <div class="text-sm text-neutralInk">Today</div>
+              <div class="text-3xl font-display">0:00 focused</div>
+            </div>
+            <div class="rounded-3xl bg-white p-6 shadow-soft">
+              <div class="text-sm text-neutralInk">Streak</div>
+              <div class="text-3xl font-display"><span class="streak-glow">🔥</span> <span id="streakInline">0 days</span></div>
+            </div>
+            <div class="rounded-3xl bg-white p-6 shadow-soft">
+              <div class="text-sm text-neutralInk">Last session</div>
+              <div class="text-3xl font-display">25m Pomodoro</div>
+            </div>
+          </div>
+
+          <div class="subjects-header mt-8">
+            <h3 class="font-display text-xl">My Subjects</h3>
+            <button id="addSubjectBtn" class="btn-secondary">➕ Add Subject</button>
+          </div>
+          <div id="subjectsGrid" class="subject-grid mt-3"></div>
+          <div class="mt-3 text-sm text-neutralInk">Suggested: 
+            <button class="chip" data-suggest="Mathematics">Mathematics</button>
+            <button class="chip" data-suggest="Physics">Physics</button>
+            <button class="chip" data-suggest="Coding">Coding</button>
+            <button class="chip" data-suggest="Art">Art</button>
+            <button class="chip" data-suggest="Meditation">Meditation</button>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6 mt-6">
+            <div class="rounded-3xl bg-white p-6 shadow-soft md:col-span-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-xl">StudyMood Community</h3>
+                <button id="communityToggle" class="btn-ghost text-sm">Toggle</button>
+              </div>
+              <div id="communityList" class="grid md:grid-cols-3 gap-3 mt-3">
+                <!-- Filled by JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6 mt-6">
+            <div class="rounded-3xl bg-white p-6 shadow-soft md:col-span-2">
+              <h3 class="font-display text-xl mb-3">Today’s Plan</h3>
+              <div id="todoList" class="space-y-2"></div>
+              <div class="mt-3 flex gap-2">
+                <input id="todoInput" class="form-input" placeholder="Add a task…" />
+                <button id="todoAdd" class="btn-secondary">Add</button>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-white p-6 shadow-soft">
+              <h3 class="font-display text-xl mb-3">Focus Music</h3>
+              <button id="musicToggle" class="btn-primary w-full">Enable Ambient</button>
+              <div class="text-sm text-neutralInk mt-2">Mood-based ambient sounds for gentle focus.</div>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6 mt-6">
+            <div class="rounded-3xl bg-white p-6 shadow-soft">
+              <h3 class="font-display text-xl mb-2">AI Recommendation</h3>
+              <div id="aiRecommendation" class="text-neutralInk text-sm">Since you’re calm, how about revising yesterday’s notes?</div>
+            </div>
+            <div class="rounded-3xl bg-white p-6 shadow-soft md:col-span-2">
+              <h3 class="font-display text-xl mb-2">Study Journal</h3>
+              <div id="journalQuick" class="space-y-2 text-sm text-neutralInk">Your reflections will appear here after sessions.</div>
+              <div class="mt-3">
+                <button data-go="journal" class="btn-secondary">Open Journal</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Timer Screen -->
+      <section data-screen="timer" class="screen hidden">
+        <div class="max-w-3xl mx-auto">
+          <div class="rounded-3xl bg-white p-8 shadow-soft">
+            <div class="flex items-center justify-between mb-4">
+              <button class="btn-ghost" data-go="dashboard">Back</button>
+              <div id="timerMoodBadge" class="px-3 py-1 rounded-full text-sm bg-mist">Calm mode</div>
+            </div>
+            <div class="flex flex-col items-center">
+              <div class="w-full max-w-sm">
+                <div class="relative aspect-square rounded-[32px] bg-mist flex items-center justify-center shadow-inner">
+                  <svg class="absolute inset-0" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="54" fill="none" stroke="#e5e7eb" stroke-width="8" />
+                    <circle id="progressRing" cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" style="stroke: var(--accent-strong); transform: rotate(-90deg); transform-origin: 50% 50%; stroke-dasharray: 339.292; stroke-dashoffset: 0; transition: stroke-dashoffset .3s ease" />
+                  </svg>
+                  <div class="text-6xl md:text-7xl font-display tabular-nums" id="timerDisplay">25:00</div>
+                </div>
+              </div>
+              <div class="flex gap-3 mt-6">
+                <button id="btnStart" class="btn-primary">Start</button>
+                <button id="btnPause" class="btn-ghost">Pause</button>
+                <button id="btnReset" class="btn-ghost">Reset</button>
+              </div>
+              <div class="mt-6 w-full max-w-sm">
+                <label class="form-label">Focus Time (in minutes)</label>
+                <div class="flex items-center gap-3">
+                  <input id="customMinutes" type="number" min="1" max="180" value="25" class="form-input" style="background: var(--accent-soft);" />
+                  <button id="applyCustom" class="btn-secondary">Apply</button>
+                </div>
+                <div class="text-sm text-neutralInk mt-2">Pick a focus time that feels right for your mood 🌿.</div>
+              </div>
+              <div class="mt-6 flex items-center gap-3 text-neutralInk text-sm">
+                <button class="chip active" data-duration="25">25</button>
+                <button class="chip" data-duration="15">15</button>
+                <button class="chip" data-duration="50">50</button>
+                <span>minutes</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats / Progress -->
+      <section data-screen="stats" class="screen hidden">
+        <div class="max-w-5xl mx-auto">
+          <div class="grid md:grid-cols-3 gap-6">
+            <div class="rounded-3xl bg-white p-6 shadow-soft">
+              <h3 class="font-display text-xl mb-2">Streak</h3>
+              <div class="flex items-center gap-2 text-2xl"><span>🔥</span><span id="streakDays">0 days</span></div>
+              <p class="text-neutralInk mt-2 text-sm">Keep going! Consistency beats intensity.</p>
+            </div>
+              <h3 class="font-display text-xl mb-2">Total This Week</h3>
+              <div class="text-3xl font-display" id="weekTotal">0m</div>
+            </div>
+            <div class="rounded-3xl bg-white p-6 shadow-soft">
+              <h3 class="font-display text-xl mb-2">Mood Insights</h3>
+              <div id="moodInsights" class="text-neutralInk">Analyzing your last sessions…</div>
+            </div>
+            <div class="rounded-3xl bg-white p-6 shadow-soft md:col-span-3">
+              <h3 class="font-display text-xl mb-4">Mood Distribution</h3>
+              <canvas id="moodChart" width="700" height="220"></canvas>
+            </div>
+            <div class="rounded-3xl bg-white p-6 shadow-soft md:col-span-3">
+              <h3 class="font-display text-xl mb-4">Daily Focus Time (Last 7 Days)</h3>
+              <canvas id="timeChart" width="700" height="220"></canvas>
+            </div>
+            <div class="rounded-3xl bg-white p-6 shadow-soft md:col-span-3">
+              <h3 class="font-display text-xl mb-2">Achievements</h3>
+              <div id="badges" class="flex flex-wrap gap-2 text-lg">
+                <!-- Filled by JS -->
+              </div>
+            </div>
+            <div class="rounded-3xl bg-white p-6 shadow-soft md:col-span-3">
+              <h3 class="font-display text-xl mb-2">Recent Journal</h3>
+              <div id="journalPreview" class="space-y-2 text-sm text-neutralInk"></div>
+            </div>
+          </div>
+          <div class="flex justify-end mt-6">
+            <button class="btn-secondary" data-go="dashboard">Back to Dashboard</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Session Summary Modal -->
+      <div id="sessionModal" class="fixed inset-0 hidden items-center justify-center" style="z-index: 50;">
+        <div class="absolute inset-0" style="background: rgba(15,23,42,0.35);"></div>
+        <div class="relative rounded-3xl bg-white p-6 md:p-8 shadow-soft max-w-md w-[92%] text-center">
+          <div class="text-3xl mb-2">🌟</div>
+          <div id="sessionMessage" class="text-lg mb-1">Nice! You focused for 25 minutes while feeling Calm. Keep going 💪</div>
+          <div id="sessionSub" class="text-sm text-neutralInk mb-4">Your streak and stats have been updated.</div>
+          <div class="mb-4 text-sm text-neutralInk">Take a short break: <span id="breakTip">Take 3 deep breaths</span></div>
+          <div class="text-left mb-4">
+            <label class="form-label">Reflection</label>
+            <textarea id="reflectionInput" rows="3" class="form-input" placeholder="How did you feel today?"></textarea>
+          </div>
+          <div class="flex items-center justify-center gap-3">
+            <button id="modalStats" class="btn-secondary" data-go="stats">View Stats</button>
+            <button id="modalClose" class="btn-primary">Continue</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Study Journal Page -->
+      <section data-screen="journal" class="screen hidden">
+        <div class="max-w-4xl mx-auto">
+          <div class="rounded-3xl bg-white p-6 shadow-soft">
+            <h3 class="font-display text-2xl mb-2">Study Journal</h3>
+            <div class="text-neutralInk mb-4">Write a short reflection after sessions. Your last entries appear below.</div>
+            <div class="flex gap-2 mb-4">
+              <input id="journalInput" class="form-input" placeholder="Revised physics — felt focused." />
+              <button id="journalAdd" class="btn-secondary">Add</button>
+            </div>
+            <div id="journalList" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MoodMate AI Buddy (expandable) -->
+      <div class="buddy">
+        <div id="buddyAvatar" class="buddy-avatar" title="Need help? Click me 👋">🤖</div>
+        <div id="buddyExpand" class="buddy-expand">
+          <div class="buddy-line">Hey there 👋 Need quick help or want to chat?</div>
+          <div class="buddy-options">
+            <button id="buddyCalc" class="buddy-option">🧮 Calculator</button>
+            <button id="buddyAI" class="buddy-option">🤖 Ask AI</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Calculator -->
+      <div id="calculator">
+        <div id="calcHeader" class="calc-header">
+          <strong>Calculator</strong>
+          <button id="calcClose" class="calc-close">×</button>
+        </div>
+        <div id="calcDisplay" class="calc-display">0</div>
+        <div class="calc-grid">
+          <div class="calc-btn">7</div>
+          <div class="calc-btn">8</div>
+          <div class="calc-btn">9</div>
+          <div class="calc-btn">÷</div>
+          <div class="calc-btn">4</div>
+          <div class="calc-btn">5</div>
+          <div class="calc-btn">6</div>
+          <div class="calc-btn">×</div>
+          <div class="calc-btn">1</div>
+          <div class="calc-btn">2</div>
+          <div class="calc-btn">3</div>
+          <div class="calc-btn">−</div>
+          <div class="calc-btn">0</div>
+          <div class="calc-btn">.</div>
+          <div class="calc-btn">=</div>
+          <div class="calc-btn">+</div>
+          <div class="calc-btn">C</div>
+        </div>
+      </div>
+
+      <!-- AI Chat Mode Screen -->
+      <section data-screen="ai" class="screen hidden">
+        <div class="max-w-3xl mx-auto">
+          <div class="rounded-3xl p-6 shadow-soft ai-surface">
+            <div class="flex items-center justify-between mb-4">
+              <div class="ai-hero">
+                <div class="ai-avatar">🤖</div>
+                <div>
+                  <div class="font-display text-xl">MoodMate AI</div>
+                  <div class="text-sm text-neutralInk">Gentle, mood-aware study companion</div>
+                </div>
+              </div>
+              <button class="btn-secondary" data-go="dashboard">Back to Dashboard</button>
+            </div>
+            <div class="chat-messages" id="aiChatMessages" style="height: 320px;"></div>
+            <div class="flex gap-2 mt-3">
+              <input id="aiChatInput" class="form-input flex-1" placeholder="Message MoodMate AI…" />
+              <button id="aiChatSend" class="btn-primary">Send</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Confetti Canvas -->
+      <canvas id="confettiCanvas"></canvas>
+
+      <!-- Add Subject Modal -->
+      <div id="subjectModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-card">
+          <h3 class="font-display text-xl mb-2">Add Subject</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="form-label">Enter Subject Name</label>
+              <input id="subjectNameInput" class="form-input" placeholder="e.g., Data Structures" />
+            </div>
+            <div>
+              <label class="form-label">Category</label>
+              <select id="subjectCategory" class="form-input">
+                <option>Academic</option>
+                <option>Skill</option>
+                <option>Hobby</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-4 flex justify-end gap-2">
+            <button id="subjectCancel" class="btn-ghost">Cancel</button>
+            <button id="subjectSave" class="btn-primary">Save</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="px-6 md:px-10 py-8 text-center text-neutralInk text-sm">
+      Made for UX presentation • StudyMood Prototype
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
